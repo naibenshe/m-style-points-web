@@ -140,7 +140,6 @@ function mobileBridgeRequest(path, options = {}) {
 
 async function apiRequest(path, options = {}) {
   if (apiOrigin) return mobileBridgeRequest(path, options)
-  const response = await fetch(path, {
   const response = await fetch(`${apiOrigin}${path}`, {
     ...options,
     headers: {
