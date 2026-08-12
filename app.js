@@ -88,9 +88,13 @@ const defaultProductImages = {
   market: './assets/generated/coupon-card-v2.png'
 }
 const defaultProductHeroImage = './assets/generated/points-gift.webp'
+const apiOrigin = location.hostname === 'naibenshe.github.io'
+  ? 'https://m-style-points.fengqiu.chatgpt.site'
+  : ''
 let toastTimer = 0
 let modalReturnFocus = null
 let remoteFrontendConfig = null
+let bridgeSequence = 0
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -101,8 +105,43 @@ function escapeHtml(value) {
     .replaceAll("'", '&#039;')
 }
 
+function mobileBridgeRequest(path, options = {}) {
+  return new Promise((resolve, reject) => {
+    const callback = `mzBridge${Date.now()}_${bridgeSequence += 1}`
+    const script = document.createElement('script')
+    const timeout = window.setTimeout(() => {
+      cleanup()
+      reject(new Error('网络连接超时，请重试'))
+    }, 15000)
+    const cleanup = () => {
+      window.clearTimeout(timeout)
+      delete window[callback]
+      script.remove()
+    }
+    window[callback] = result => {
+      cleanup()
+      if (!result.ok) reject(new Error(result.payload?.error || '网络请求失败，请重试'))
+      else resolve(result.payload || {})
+    }
+    const params = new URLSearchParams({
+      callback,
+      path,
+      method: options.method || 'GET'
+    })
+    if (options.body) params.set('body', options.body)
+    script.onerror = () => {
+      cleanup()
+      reject(new Error('网络连接失败，请重试'))
+    }
+    script.src = `${apiOrigin}/api/mobile-bridge?${params}`
+    document.head.appendChild(script)
+  })
+}
+
 async function apiRequest(path, options = {}) {
+  if (apiOrigin) return mobileBridgeRequest(path, options)
   const response = await fetch(path, {
+  const response = await fetch(`${apiOrigin}${path}`, {
     ...options,
     headers: {
       'content-type': 'application/json',
@@ -117,6 +156,10 @@ async function apiRequest(path, options = {}) {
   }
   if (!response.ok) throw new Error(payload.error || '网络请求失败，请重试')
   return payload
+}
+
+function apiAssetUrl(value) {
+  return apiOrigin && String(value || '').startsWith('/api/') ? `${apiOrigin}${value}` : value
 }
 
 function applyServerSettings(settings) {
@@ -305,7 +348,7 @@ function syncProductsFromAdmin(adminState, shouldUseNewAssets) {
       points: Number(product.points || existing.points || 1),
       imageClass: existing.imageClass || 'card',
       imageText: product.tag || existing.imageText || 'COUPON',
-      image: useDefaultImage ? defaultProductImages[product.id] : (product.image || fallbackImage)
+      image: useDefaultImage ? defaultProductImages[product.id] : (apiAssetUrl(product.image) || fallbackImage)
     }
   })
 }
@@ -319,7 +362,7 @@ function loadAdminConfig() {
     syncRuntimeFromAdmin(localAdminState)
     syncProductsFromAdmin(frontendState, shouldUseNewAssets)
     state.frontend = {
-      homeHeroImage: frontendState.frontend?.homeHeroImage || '',
+      homeHeroImage: apiAssetUrl(frontendState.frontend?.homeHeroImage) || '',
       productIntro: frontendState.frontend?.productIntro || '积分可兑换的精选权益。',
       pointsTitle: frontendState.frontend?.pointsTitle || '我的积分',
       productHeroImage: shouldUseNewAssets
