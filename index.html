@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新美业积分系统</title>
+    <link rel="stylesheet" href="./styles.css?v=20260811-1" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="phone" id="phoneFrame">
+        <header class="status-bar">
+          <span>15:40</span>
+          <span></span>
+          <span>•••</span>
+        </header>
+
+        <!-- 登录页 -->
+        <section id="view-login" class="view active">
+          <div class="login-hero">
+            <p>欢迎来到</p>
+            <h1>新美业</h1>
+            <span>登录后查看会员积分、订单和专属权益</span>
+          </div>
+          <div class="login-card">
+            <p class="login-tip">首次扫码进入，请输入手机号完成会员绑定。</p>
+            <input id="phoneInput" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" />
+            <button id="phoneLoginBtn" class="btn-primary">手机号登录</button>
+            <p>登录即代表同意会员服务与隐私授权。</p>
+          </div>
+        </section>
+
+        <!-- 首页 -->
+        <section id="view-home" class="view">
+          <div class="hero">
+            <p>会员专属</p>
+            <h1>新美业</h1>
+            <div class="hero-meta">HAIR · BEAUTY · VIP</div>
+          </div>
+          <div class="pay-panel">
+            <div class="row">
+              <h2>输入收银员入账码</h2>
+            </div>
+            <input id="authorizationCodeInput" class="amount-input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" placeholder="请输入 4 位入账码" />
+            <button id="payBtn" class="btn-accent">确认</button>
+          </div>
+        </section>
+
+        <!-- 商品页 -->
+        <section id="view-orders" class="view">
+          <div id="productList" class="product-grid"></div>
+        </section>
+
+        <!-- 我的页面 -->
+        <section id="view-profile" class="view">
+          <h1 class="profile-title">我的</h1>
+
+          <div class="profile-header">
+            <div class="avatar-group">
+              <button id="userAvatar" class="avatar" type="button" data-action="edit-profile" aria-label="编辑会员资料">会</button>
+              <div>
+                <div class="name-row">
+                  <h2 id="userName">会员</h2>
+                  <span class="member-badge">银卡会员</span>
+                </div>
+                <p>会员卡号：<span id="userPhone">138****0002</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="member-card">
+            <div class="row">
+              <div>
+                <h2>会员中心</h2>
+                <p>享受专属特权，立省更多</p>
+                <strong class="member-points">可用积分 <span id="profilePoints">0</span></strong>
+              </div>
+              <button class="benefit-pill" data-action="benefits">查看权益</button>
+            </div>
+          </div>
+
+          <div class="panel order-overview">
+            <div class="row">
+              <h2>我的订单</h2>
+              <button class="btn-text" data-tab="orders">全部订单 〉</button>
+            </div>
+            <div class="order-status-grid">
+              <button type="button" data-action="orders-pending"><span class="ico-status">▣</span><span>待确认</span></button>
+              <button type="button" data-action="orders-unused"><span class="ico-status">▤</span><span>待使用</span></button>
+              <button type="button" data-action="orders-done"><span class="ico-status">☑</span><span>已完成</span></button>
+              <button type="button" data-action="orders-cancelled"><span class="ico-status">×</span><span>已取消</span></button>
+            </div>
+          </div>
+
+          <div class="service-panel">
+            <h2>我的服务</h2>
+            <div class="service-grid">
+              <button type="button" data-action="services"><span class="service-icon">▣</span><span>我的预约</span></button>
+              <button type="button" data-action="favorites"><span class="service-icon">☆</span><span>我的收藏</span></button>
+              <button type="button" data-action="reviews"><span class="service-icon">▤</span><span>我的评价</span></button>
+              <button type="button" data-action="coupons"><span class="service-icon">▭</span><span>我的卡包</span></button>
+              <button type="button" data-action="invite"><span class="service-icon">♡</span><span>邀请有礼</span></button>
+              <button type="button" data-action="points-redeem"><span class="service-icon">◎</span><span>积分兑换</span></button>
+              <button type="button" data-action="points-detail"><span class="service-icon">◎</span><span>积分明细</span></button>
+              <button type="button" data-action="redeem-records"><span class="service-icon">♔</span><span>兑换记录</span></button>
+              <button type="button" data-action="edit-profile"><span class="service-icon">♙</span><span>会员资料</span></button>
+              <button type="button" data-action="settings"><span class="service-icon">⚙</span><span>设置</span></button>
+            </div>
+          </div>
+
+          <button class="contact-card" type="button" data-action="contact">
+            <div>
+              <span class="contact-icon">♬</span>
+              <span><b>联系客服</b><small>09:00 - 21:00</small></span>
+            </div>
+            <strong>☎</strong>
+          </button>
+
+          <div class="panel">
+            <div class="row">
+              <h2>最近订单</h2>
+              <button class="btn-text" data-tab="orders">全部</button>
+            </div>
+            <div id="recentOrders"></div>
+          </div>
+        </section>
+
+        <!-- 底部导航 -->
+        <nav class="tabs">
+          <button class="tab active" data-tab="home" aria-current="page">首页</button>
+          <button class="tab" data-tab="orders">商品</button>
+          <button class="tab" data-tab="profile">我的</button>
+        </nav>
+      </section>
+    </main>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button id="modalClose" class="modal-close" type="button" aria-label="关闭弹窗">×</button>
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js?v=20260811-1"></script>
+  </body>
+</html>
