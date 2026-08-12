@@ -88,9 +88,6 @@ const defaultProductImages = {
   market: './assets/generated/coupon-card-v2.png'
 }
 const defaultProductHeroImage = './assets/generated/points-gift.webp'
-const apiOrigin = location.hostname === 'naibenshe.github.io'
-  ? 'https://m-style-points.fengqiu.chatgpt.site'
-  : ''
 let toastTimer = 0
 let modalReturnFocus = null
 let remoteFrontendConfig = null
@@ -105,7 +102,7 @@ function escapeHtml(value) {
 }
 
 async function apiRequest(path, options = {}) {
-  const response = await fetch(`${apiOrigin}${path}`, {
+  const response = await fetch(path, {
     ...options,
     headers: {
       'content-type': 'application/json',
