@@ -21,11 +21,13 @@ const loginStoreKey = 'mzPhoneLoginV3'
 const memberStoreKey = 'mzMemberRecordsV1'
 const currentMemberKey = 'mzCurrentMemberIdV1'
 
+const defaultHomeHeroImage = './assets/generated/home-hero-new-beauty.png'
+
 const defaultProducts = [
-  { id: 'luckin', brand: '瑞幸咖啡', name: '瑞幸咖啡券', points: 199, imageClass: 'coffee', imageText: 'COFFEE', image: './assets/generated/coupon-coffee-v2.png' },
-  { id: 'mixue', brand: '蜜雪冰城', name: '蜜雪冰城饮品券', points: 99, imageClass: 'drink', imageText: 'DRINK', image: './assets/generated/coupon-drink-v2.png' },
-  { id: 'mcdonalds', brand: '麦当劳', name: '麦当劳餐饮券', points: 299, imageClass: 'meal', imageText: 'MEAL', image: './assets/generated/coupon-meal-v2.png' },
-  { id: 'market', brand: '商超权益', name: '超市购物卡', points: 599, imageClass: 'card', imageText: 'CARD', image: './assets/generated/coupon-card-v2.png' }
+  { id: 'luckin', brand: '瑞幸咖啡', name: '瑞幸咖啡券', points: 199, imageClass: 'coffee', imageText: 'COFFEE', image: './assets/generated/coupon-luckin-customer.png' },
+  { id: 'mixue', brand: '蜜雪冰城', name: '蜜雪冰城饮品券', points: 99, imageClass: 'drink', imageText: 'DRINK', image: './assets/generated/coupon-mixue-customer.png' },
+  { id: 'mcdonalds', brand: '麦当劳', name: '麦当劳餐饮券', points: 299, imageClass: 'meal', imageText: 'MEAL', image: './assets/generated/coupon-mcdonalds-customer.png' },
+  { id: 'market', brand: '商超权益', name: '超市购物卡', points: 599, imageClass: 'card', imageText: 'CARD', image: './assets/generated/coupon-market-customer.png' }
 ]
 
 // 订单 / 兑换记录状态分组（同时兼容英文状态码与中文状态名）
@@ -50,18 +52,14 @@ const state = {
   orders: [],
   redemptions: [],
   products: defaultProducts.map(product => ({ ...product })),
-  homeHeroImage: ''
+  homeHeroImage: defaultHomeHeroImage
 }
 
 const $ = selector => document.querySelector(selector)
 const $$ = selector => Array.from(document.querySelectorAll(selector))
 const money = value => Number(value || 0).toFixed(2)
-const apiOrigin = location.hostname === 'naibenshe.github.io'
-  ? 'https://m-style-points.fengqiu.chatgpt.site'
-  : ''
 let toastTimer = 0
 let modalReturnFocus = null
-let bridgeSequence = 0
 const busyTasks = new Set()
 
 function escapeHtml(value) {
@@ -86,42 +84,9 @@ async function runOnce(key, button, task) {
   }
 }
 
-function mobileBridgeRequest(path, options = {}) {
-  return new Promise((resolve, reject) => {
-    const callback = `mzBridge${Date.now()}_${bridgeSequence += 1}`
-    const script = document.createElement('script')
-    const timeout = window.setTimeout(() => {
-      cleanup()
-      reject(new Error('网络连接超时，请重试'))
-    }, 15000)
-    const cleanup = () => {
-      window.clearTimeout(timeout)
-      delete window[callback]
-      script.remove()
-    }
-    window[callback] = result => {
-      cleanup()
-      if (!result.ok) reject(new Error(result.payload?.error || '网络请求失败，请重试'))
-      else resolve(result.payload || {})
-    }
-    const params = new URLSearchParams({
-      callback,
-      path,
-      method: options.method || 'GET'
-    })
-    if (options.body) params.set('body', options.body)
-    script.onerror = () => {
-      cleanup()
-      reject(new Error('网络连接失败，请重试'))
-    }
-    script.src = `${apiOrigin}/api/mobile-bridge?${params}`
-    document.head.appendChild(script)
-  })
-}
-
 async function apiRequest(path, options = {}) {
-  if (apiOrigin) return mobileBridgeRequest(path, options)
-  const response = await fetch(`${apiOrigin}${path}`, {
+  // 所有接口走同域 /api/*，由部署平台的中转转发到后端
+  const response = await fetch(path, {
     ...options,
     headers: {
       'content-type': 'application/json',
@@ -136,10 +101,6 @@ async function apiRequest(path, options = {}) {
   }
   if (!response.ok) throw new Error(payload.error || '网络请求失败，请重试')
   return payload
-}
-
-function apiAssetUrl(value) {
-  return apiOrigin && String(value || '').startsWith('/api/') ? `${apiOrigin}${value}` : value
 }
 
 function maskPhone(phone) {
@@ -217,11 +178,11 @@ function applyFrontendConfig(config) {
         points: Number(product.points || existing.points || 1),
         imageClass: existing.imageClass || 'card',
         imageText: product.tag || existing.imageText || 'COUPON',
-        image: apiAssetUrl(product.image) || existing.image || ''
+        image: product.image || existing.image || ''
       }
     })
   }
-  state.homeHeroImage = apiAssetUrl(config.frontend?.homeHeroImage) || ''
+  state.homeHeroImage = config.frontend?.homeHeroImage || defaultHomeHeroImage
 }
 
 async function refreshFrontendConfig() {
