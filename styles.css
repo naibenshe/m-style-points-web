@@ -1031,3 +1031,9 @@ button:focus-visible,
 
 /* --- 空态提示 --- */
 .hint { font-size: 13px; color: var(--c-muted-light); text-align: center; padding: 20px 0; }
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
