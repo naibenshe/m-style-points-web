@@ -51,8 +51,8 @@
 
 - Netlify 首页返回 200，且不包含 Cloudflare `chatgpt.site` 封锁页。
 - 线上前端加载的是新脚本版本。
-- 通过 Netlify 同域 `POST /api/members/resolve` 使用 `13265460377` 登录成功。
-- 返回会员 `会员0377` 和现有订单数据。
+- 通过 Netlify 同域 `POST /api/members/resolve` 使用测试会员手机号登录成功。
+- 返回该测试会员信息和现有订单数据。
 - 最终二维码解码结果与 Netlify 生产地址完全一致。
 
 ## 回退
