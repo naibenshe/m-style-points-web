@@ -19,8 +19,13 @@ const tokenKey = 'mzMemberTokenV1'
 const state = {
   token: storage.getItem(tokenKey) || '',
   me: null,
-  config: { products: [], contact: {}, frontend: {}, validity: {}, maxContributions: 4 }
+  config: { products: [], contact: {}, frontend: {}, validity: {}, maxContributions: 4 },
+  mall: { filter: 'all', sort: 'default' }
 }
+
+// 商品标签 → 分类名称（后台“标签”字段填英文或中文都可以）
+const tagLabels = { COFFEE: '咖啡', DRINK: '饮品', MEAL: '餐饮', CARD: '购物卡', FOOD: '美食', BEAUTY: '美妆', GIFT: '礼品' }
+const tagLabel = tag => tagLabels[String(tag || '').toUpperCase()] || String(tag || '').trim()
 
 const $ = selector => document.querySelector(selector)
 const $$ = selector => Array.from(document.querySelectorAll(selector))
@@ -225,14 +230,21 @@ function openCashRedeem() {
 function showProductDetail(productId) {
   const product = state.config.products.find(item => String(item.id) === String(productId))
   if (!product) return
+  const balance = state.me?.balance || 0
+  const enough = balance >= product.points
   openModal(product.name, `
-    <div class="product-detail">
-      <div class="product-img coupon card${product.image ? ' custom' : ''}">${productVisual(product)}</div>
-      <div class="product-detail-row"><span>所需积分</span><strong>${points(product.points)} 积分</strong></div>
-      <div class="product-detail-row"><span>我的积分</span><strong>${points(state.me?.balance)} 积分</strong></div>
-      ${last4Field()}
-      <p class="hint">确认后将扣除积分，并生成兑换码，请联系前台或客服领取。</p>
-      <button class="modal-btn" type="button" data-confirm-buy="${escapeHtml(product.id)}">确认兑换</button>
+    <div class="mall-detail">
+      <div class="mall-detail-img">${productVisual(product)}</div>
+      <div class="mall-price big"><strong>${points(product.points)}</strong><span>积分</span></div>
+      <div class="modal-line"><b>我的积分</b><span>${points(balance)}</span></div>
+      ${enough
+        ? `<div class="modal-line"><b>兑换后剩余</b><span>${points(balance - product.points)}</span></div>
+           ${last4Field()}
+           <p class="hint">确认后将扣除积分并生成兑换码，到店出示即可领取。</p>
+           <button class="modal-btn" type="button" data-confirm-buy="${escapeHtml(product.id)}">确认兑换</button>`
+        : `<div class="modal-line"><b>还差</b><span class="mall-short-text">${points(product.points - balance)} 积分</span></div>
+           <p class="hint">多来店里消费，等其他客户为你返现，积分就够啦。</p>
+           <button class="modal-btn" type="button" data-action="close-modal">知道了</button>`}
     </div>
   `)
 }
@@ -362,18 +374,47 @@ function productVisual(product) {
 }
 
 function renderProducts() {
-  $('#productList').innerHTML = state.config.products.map(product => `
-    <article class="product-card">
-      <div class="product-hero-img card${product.image ? ' custom' : ''}" data-product-detail="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="查看${escapeHtml(product.name)}详情">
-        ${productVisual(product)}
-      </div>
-      <div class="product-card-body">
-        <span>${escapeHtml(product.brand || '门店权益')}</span>
-        <h2 data-product-detail="${escapeHtml(product.id)}" role="button" tabindex="0">${escapeHtml(product.name)}</h2>
-        <strong>${points(product.points)} 积分</strong>
-      </div>
-    </article>
-  `).join('') || '<p class="hint">暂无可兑换商品</p>'
+  const balance = state.me?.balance || 0
+  const products = state.config.products
+  $('#mallPoints').textContent = points(balance)
+
+  // 分类：全部、我能兑，再加上商品标签里出现过的分类
+  const categories = [['all', '全部'], ['affordable', '我能兑']]
+  for (const product of products) {
+    const label = tagLabel(product.tag)
+    if (label && !categories.some(([key]) => key === label)) categories.push([label, label])
+  }
+  if (!categories.some(([key]) => key === state.mall.filter)) state.mall.filter = 'all'
+  $('#mallChips').innerHTML = categories.map(([key, label]) =>
+    `<button type="button" role="tab" class="mall-chip${key === state.mall.filter ? ' active' : ''}" aria-selected="${key === state.mall.filter}" data-mall-filter="${escapeHtml(key)}">${escapeHtml(label)}</button>`).join('')
+  $('#mallSort').textContent = { default: '默认', asc: '积分 ↑', desc: '积分 ↓' }[state.mall.sort]
+
+  let list = products.filter(product => {
+    if (state.mall.filter === 'all') return true
+    if (state.mall.filter === 'affordable') return balance >= product.points
+    return tagLabel(product.tag) === state.mall.filter
+  })
+  if (state.mall.sort !== 'default') list = [...list].sort((a, b) => (state.mall.sort === 'asc' ? a.points - b.points : b.points - a.points))
+
+  $('#productList').innerHTML = list.map(product => {
+    const enough = balance >= product.points
+    const percent = product.points > 0 ? Math.min(100, Math.round((balance / product.points) * 100)) : 100
+    return `
+      <article class="mall-card" data-product-detail="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="${escapeHtml(product.name)}，${points(product.points)} 积分">
+        <div class="mall-card-img">
+          ${productVisual(product)}
+          ${product.brand ? `<span class="mall-brand">${escapeHtml(product.brand)}</span>` : ''}
+        </div>
+        <div class="mall-card-body">
+          <h3>${escapeHtml(product.name)}</h3>
+          <div class="mall-card-foot">
+            <div class="mall-price"><strong>${points(product.points)}</strong><span>积分</span></div>
+            ${enough ? '<span class="mall-buy">兑换</span>' : ''}
+          </div>
+          ${enough ? '' : `<div class="mall-short"><div class="mall-short-bar"><i style="width:${percent}%"></i></div><span>还差 ${points(product.points - balance)}</span></div>`}
+        </div>
+      </article>`
+  }).join('') || `<p class="mall-empty">${state.mall.filter === 'affordable' ? '积分还不够兑换商品，先去兑换金豆或继续累积吧' : '暂无可兑换商品'}</p>`
 }
 
 function renderHero() {
@@ -435,6 +476,15 @@ document.addEventListener('click', event => {
   if (buyNode) runOnce('redeem', buyNode, () => redeem({ kind: 'product', productId: buyNode.dataset.confirmBuy }))
   const detailNode = event.target.closest('[data-product-detail]')
   if (detailNode) showProductDetail(detailNode.dataset.productDetail)
+  const filterNode = event.target.closest('[data-mall-filter]')
+  if (filterNode) {
+    state.mall.filter = filterNode.dataset.mallFilter
+    renderProducts()
+  }
+  if (event.target.closest('#mallSort')) {
+    state.mall.sort = { default: 'asc', asc: 'desc', desc: 'default' }[state.mall.sort]
+    renderProducts()
+  }
 })
 
 document.addEventListener('keydown', event => {

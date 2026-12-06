@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>新美业积分系统</title>
-    <link rel="stylesheet" href="./styles.css?v=20261206-1" />
+    <link rel="stylesheet" href="./styles.css?v=20261206-2" />
   </head>
   <body>
     <main class="shell">
@@ -55,7 +55,41 @@
 
         <!-- 商品页 -->
         <section id="view-orders" class="view">
-          <div id="productList" class="product-grid"></div>
+          <header class="mall-header">
+            <h1>积分商城</h1>
+            <button class="mall-link" type="button" data-action="redeem-records">兑换记录 ›</button>
+          </header>
+
+          <div class="mall-balance">
+            <div>
+              <span>我的积分</span>
+              <strong id="mallPoints">0</strong>
+            </div>
+            <button type="button" data-action="points-detail">积分明细 ›</button>
+          </div>
+
+          <button class="mall-banner" type="button" data-action="redeem-cash">
+            <span class="mall-banner-icon" aria-hidden="true">豆</span>
+            <span class="mall-banner-text"><b>积分兑换金豆</b><small>1 积分 = 1 金豆 · 联系前台或客服领取</small></span>
+            <span class="mall-banner-cta">去兑换</span>
+          </button>
+
+          <div class="mall-toolbar">
+            <div id="mallChips" class="mall-chips" role="tablist" aria-label="商品分类"></div>
+            <button id="mallSort" class="mall-sort" type="button" aria-label="切换排序">默认</button>
+          </div>
+
+          <div id="productList" class="mall-grid"></div>
+
+          <div class="mall-steps">
+            <h2>如何兑换</h2>
+            <ol>
+              <li><b>1</b><span>选择商品</span></li>
+              <li><b>2</b><span>输入手机后四位</span></li>
+              <li><b>3</b><span>获得兑换码</span></li>
+              <li><b>4</b><span>到店出示领取</span></li>
+            </ol>
+          </div>
         </section>
 
         <!-- 我的页面 -->
@@ -147,6 +181,6 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=20261206-1"></script>
+    <script src="./app.js?v=20261206-2"></script>
   </body>
 </html>
