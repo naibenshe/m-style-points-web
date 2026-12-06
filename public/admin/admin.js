@@ -227,7 +227,7 @@ pages.verify = async () => {
   $('#main').innerHTML = `
     <form class="card" id="verifyForm">
       <h2>核销兑换码</h2>
-      <p class="muted">客户兑换商品或现金后会得到 8 位兑换码，核对后在这里核销。</p>
+      <p class="muted">客户兑换商品或金豆后会得到 8 位兑换码，核对后在这里核销。</p>
       <div class="row"><input name="code" placeholder="输入兑换码" autocomplete="off" style="text-transform:uppercase" required /><button class="btn primary">查询</button></div>
     </form>
     <div id="verifyResult"></div>`
@@ -245,7 +245,7 @@ async function showRedemption(code) {
       <h2>${h(r.title)} ${statusTag[r.status] || ''}</h2>
       <table>
         <tr><th>兑换码</th><td><b>${h(r.code)}</b></td></tr>
-        <tr><th>类型</th><td>${r.kind === 'cash' ? `现金 ¥${yuan(r.points)}` : '商品'}</td></tr>
+        <tr><th>类型</th><td>${r.kind === 'cash' ? `金豆 ${pts(r.points)} 个` : '商品'}</td></tr>
         <tr><th>积分</th><td>${pts(r.points)}</td></tr>
         <tr><th>会员</th><td>${h(r.member_name)} ${h(r.phone)}</td></tr>
         <tr><th>兑换时间</th><td>${time(r.created_at)}</td></tr>
@@ -253,7 +253,7 @@ async function showRedemption(code) {
         ${r.handled_at ? `<tr><th>处理时间</th><td>${time(r.handled_at)}</td></tr>` : ''}
       </table>
       <div class="row" style="margin-top:14px">
-        ${r.status === 'pending' ? `<button class="btn accent" id="doVerify">确认核销${r.kind === 'cash' ? `（付给客户 ¥${yuan(r.points)}）` : ''}</button>` : ''}
+        ${r.status === 'pending' ? `<button class="btn accent" id="doVerify">确认核销${r.kind === 'cash' ? `（发放金豆 ${pts(r.points)} 个）` : ''}</button>` : ''}
         ${r.status === 'pending' && isOwner() ? '<button class="btn danger" id="doCancel">取消并退回积分</button>' : ''}
       </div>
     </div>`

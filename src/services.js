@@ -172,7 +172,7 @@ export async function promotePosition(db, positionId, now) {
 
 const REDEEM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
-/** 客户兑换：商品或现金，冻结积分并生成兑换码 */
+/** 客户兑换：商品或金豆，冻结积分并生成兑换码 */
 export async function createRedemption(db, { memberId, kind, product, amount }, now) {
   const settings = await loadSettings(db)
   return transact(db, [`m:${memberId}`], async () => {
@@ -180,7 +180,7 @@ export async function createRedemption(db, { memberId, kind, product, amount }, 
     const ledger = new Ledger(db, now, nextId)
     const id = nextId('redemptions')
     const points = kind === 'product' ? product.points : amount
-    const title = kind === 'product' ? product.name : `积分兑换现金 ¥${yuan(amount)}`
+    const title = kind === 'product' ? product.name : `积分兑换金豆 ${(amount / 100).toLocaleString('zh-CN', { maximumFractionDigits: 2 })} 个`
     await ledger.debit(memberId, points, { kind: 'redeem', note: title, refId: id })
     const days = Number(settings.validity.redemptionDays)
     const code = randomCode(8, REDEEM_ALPHABET)

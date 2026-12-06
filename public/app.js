@@ -210,14 +210,14 @@ function last4Field() {
 function openCashRedeem() {
   const balance = state.me?.balance || 0
   if (balance <= 0) {
-    openModal('暂无可兑换积分', `<p>消费并获得返现后，就可以把积分兑换成现金。</p>${closeButton}`)
+    openModal('暂无可兑换积分', `<p>消费并获得返现后，就可以把积分兑换成金豆。</p>${closeButton}`)
     return
   }
-  openModal('兑换现金', `
-    <p>1 积分 = 1 元。当前可兑换 <b>${points(balance)}</b> 积分。</p>
-    <label class="field"><span>兑换金额（元）</span><input id="cashInput" type="number" inputmode="decimal" min="0.01" step="0.01" value="${(balance / 100).toFixed(2)}" /></label>
+  openModal('兑换金豆', `
+    <p>1 积分 = 1 金豆。当前可兑换 <b>${points(balance)}</b> 积分。</p>
+    <label class="field"><span>兑换数量（金豆）</span><input id="cashInput" type="number" inputmode="decimal" min="0.01" step="0.01" value="${(balance / 100).toFixed(2)}" /></label>
     ${last4Field()}
-    <p class="hint">确认后积分将被冻结并生成兑换码，请联系前台或客服领取现金。</p>
+    <p class="hint">确认后积分将被冻结并生成兑换码，请联系前台或客服领取金豆。</p>
     <button class="modal-btn" type="button" data-action="confirm-cash">确认兑换</button>
   `)
 }
@@ -261,7 +261,7 @@ async function redeem(body) {
 function confirmCash() {
   const value = $('#cashInput')?.value.trim() || ''
   if (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) <= 0) {
-    showToast('请输入正确的金额')
+    showToast('请输入正确的数量')
     return
   }
   return redeem({ kind: 'cash', amount: value })
@@ -324,7 +324,7 @@ function openAction(action, node) {
       return openModal('返现规则', `
         <p>每次消费后，你会获得一条<b>返现进度条</b>。</p>
         <p>之后到店消费的客户，会按顺序为你返现（每位客户消费额的 ${state.config.rebatePercent || 20}%），最多 ${max} 位客户。</p>
-        <p>进度条满了（达到你这笔消费额的 ${state.config.capPercent || 80}%）就完成了。积分实时到账，可兑换商品或现金。</p>
+        <p>进度条满了（达到你这笔消费额的 ${state.config.capPercent || 80}%）就完成了。积分实时到账，可兑换商品或金豆。</p>
         ${closeButton}`)
     case 'edit-profile':
       return openModal('会员资料', `

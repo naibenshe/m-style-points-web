@@ -145,7 +145,7 @@ async function memberRedeem(ctx) {
     product = await db.prepare('SELECT id, name, points FROM products WHERE id = ? AND active = 1').bind(Number(body.productId)).first()
     if (!product) fail(404, '商品不存在或已下架')
   } else if (body.kind === 'cash') {
-    amount = parseYuan(body.amount, '兑换金额')
+    amount = parseYuan(body.amount, '兑换数量')
   } else {
     fail(400, '兑换类型不正确')
   }
