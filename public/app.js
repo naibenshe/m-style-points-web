@@ -222,7 +222,7 @@ function openCashRedeem() {
     <p>1 积分 = 1 金豆。当前可兑换 <b>${points(balance)}</b> 积分。</p>
     <label class="field"><span>兑换数量（金豆）</span><input id="cashInput" type="number" inputmode="decimal" min="0.01" step="0.01" value="${(balance / 100).toFixed(2)}" /></label>
     ${last4Field()}
-    <p class="hint">确认后积分将被冻结并生成兑换码，请联系前台或客服领取金豆。</p>
+    <p class="hint">确认后积分将被冻结并生成兑换码，请到店或联系前台客服，兑换等额现金。</p>
     <button class="modal-btn" type="button" data-action="confirm-cash">确认兑换</button>
   `)
 }
