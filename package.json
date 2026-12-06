@@ -1,0 +1,11 @@
+{
+  "name": "m-style-points",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --no-warnings --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>新美业 · 管理后台</title>
+    <link rel="stylesheet" href="./admin.css?v=20261206-1" />
+  </head>
+  <body>
+    <section id="loginView" class="login" hidden>
+      <form id="loginForm" class="card login-card">
+        <h1>新美业管理后台</h1>
+        <label>用户名<input name="username" autocomplete="username" required /></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn primary" type="submit">登录</button>
+      </form>
+    </section>
+
+    <section id="appView" hidden>
+      <header class="topbar">
+        <strong>新美业管理后台</strong>
+        <select id="storeSelect" aria-label="当前门店" hidden></select>
+        <span id="whoami" class="muted"></span>
+        <button class="btn ghost" data-nav="password">修改密码</button>
+        <button class="btn ghost" id="logoutBtn">退出</button>
+      </header>
+      <nav class="nav" id="nav">
+        <button data-nav="entry" class="active">入账</button>
+        <button data-nav="verify">核销兑换码</button>
+        <button data-nav="consumptions">消费记录</button>
+        <button data-nav="members">会员</button>
+        <button data-nav="queues">排队</button>
+        <button data-nav="redemptions">兑换记录</button>
+        <button data-nav="products" data-owner>商品</button>
+        <button data-nav="settings" data-owner>规则设置</button>
+        <button data-nav="staff" data-owner>门店与账号</button>
+      </nav>
+      <main id="main" class="main"></main>
+    </section>
+
+    <div id="dialog" class="dialog" hidden>
+      <div class="card dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <button class="dialog-close" id="dialogClose" aria-label="关闭">×</button>
+        <h2 id="dialogTitle"></h2>
+        <div id="dialogBody"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./admin.js?v=20261206-1"></script>
+  </body>
+</html>
