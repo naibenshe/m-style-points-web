@@ -204,3 +204,14 @@ test('并发入账：同一队伍同时提交多笔，返现总数和上限保�
   assert.equal(totalRebates, totalReceived)
   assert.equal(totalRebates, 7 * 2000, '8 笔各 100 元：第一笔无人可返，其余 7 笔各返 20')
 })
+
+test('页面文字：老板在后台修改后客户端生效，留空恢复默认', async () => {
+  const t = await setup()
+  const before = await t.ok('GET', '/api/config')
+  assert.equal(before.texts.beanBannerSubtitle, '1 积分 = 1 金豆 · 联系客服兑换')
+  assert.ok(!Object.values(before.texts).some(text => /到店|前台/.test(text)), '默认文字不提到店和前台')
+  await t.ok('PUT', '/api/admin/settings', { token: t.boss, body: { texts: { beanBannerSubtitle: '加微信客服兑换', mallTitle: '' } } })
+  const after = await t.ok('GET', '/api/config')
+  assert.equal(after.texts.beanBannerSubtitle, '加微信客服兑换')
+  assert.equal(after.texts.mallTitle, '积分商城')
+})

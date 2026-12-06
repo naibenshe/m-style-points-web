@@ -23,6 +23,26 @@ const state = {
   mall: { filter: 'all', sort: 'default' }
 }
 
+// 客户端文字（后台「规则设置 → 页面文字」可修改；这里是接口返回前的默认值）
+const defaultTexts = {
+  loginTip: '首次扫码进入，请输入手机号完成会员绑定。',
+  entryTitle: '输入收银员入账码',
+  progressTitle: '我的返现进度',
+  progressEmpty: '输入收银员给你的入账码，就会出现返现进度条。',
+  progressHelp: '每次消费后，你会获得一条返现进度条。之后消费的客户会按顺序为你返现（每位客户消费额的 {返现比例}%），最多 {返现笔数} 位客户。进度条满了（达到你这笔消费额的 {上限比例}%）就完成了。积分实时到账，可兑换商品或金豆。',
+  memberCardSubtitle: '享受专属特权，立省更多',
+  mallTitle: '积分商城',
+  beanBannerTitle: '积分兑换金豆',
+  beanBannerSubtitle: '1 积分 = 1 金豆 · 联系客服兑换',
+  beanHint: '确认后积分将被冻结并生成兑换码，请联系客服兑换等额现金。',
+  productHint: '确认后将扣除积分并生成兑换码，请联系客服领取。',
+  shortHint: '多来消费，等其他客户为你返现，积分就够啦。',
+  redeemResultHint: '请把兑换码出示给客服。',
+  steps: '选择商品\n输入手机后四位\n获得兑换码\n联系客服领取',
+  contactEmpty: '请联系客服。'
+}
+const t = key => state.config.texts?.[key] || defaultTexts[key] || ''
+
 // 商品标签 → 分类名称（后台“标签”字段填英文或中文都可以）
 const tagLabels = { COFFEE: '咖啡', DRINK: '饮品', MEAL: '餐饮', CARD: '购物卡', FOOD: '美食', BEAUTY: '美妆', GIFT: '礼品' }
 const tagLabel = tag => tagLabels[String(tag || '').toUpperCase()] || String(tag || '').trim()
@@ -123,7 +143,7 @@ function contactBlock() {
   if (phone) lines.push(`<div class="modal-line"><b>客服电话</b><span><a href="tel:${escapeHtml(phone)}">${escapeHtml(phone)}</a></span></div>`)
   if (address) lines.push(`<div class="modal-line"><b>门店地址</b><span>${escapeHtml(address)}</span></div>`)
   if (hours) lines.push(`<div class="modal-line"><b>营业时间</b><span>${escapeHtml(hours)}</span></div>`)
-  return lines.join('') || '<p class="hint">请联系门店前台。</p>'
+  return lines.join('') || `<p class="hint">${escapeHtml(t('contactEmpty'))}</p>`
 }
 
 // ---------------- 登录 ----------------
@@ -222,7 +242,7 @@ function openCashRedeem() {
     <p>1 积分 = 1 金豆。当前可兑换 <b>${points(balance)}</b> 积分。</p>
     <label class="field"><span>兑换数量（金豆）</span><input id="cashInput" type="number" inputmode="decimal" min="0.01" step="0.01" value="${(balance / 100).toFixed(2)}" /></label>
     ${last4Field()}
-    <p class="hint">确认后积分将被冻结并生成兑换码，请到店或联系前台客服，兑换等额现金。</p>
+    <p class="hint">${escapeHtml(t('beanHint'))}</p>
     <button class="modal-btn" type="button" data-action="confirm-cash">确认兑换</button>
   `)
 }
@@ -240,10 +260,10 @@ function showProductDetail(productId) {
       ${enough
         ? `<div class="modal-line"><b>兑换后剩余</b><span>${points(balance - product.points)}</span></div>
            ${last4Field()}
-           <p class="hint">确认后将扣除积分并生成兑换码，到店出示即可领取。</p>
+           <p class="hint">${escapeHtml(t('productHint'))}</p>
            <button class="modal-btn" type="button" data-confirm-buy="${escapeHtml(product.id)}">确认兑换</button>`
         : `<div class="modal-line"><b>还差</b><span class="mall-short-text">${points(product.points - balance)} 积分</span></div>
-           <p class="hint">多来店里消费，等其他客户为你返现，积分就够啦。</p>
+           <p class="hint">${escapeHtml(t('shortHint'))}</p>
            <button class="modal-btn" type="button" data-action="close-modal">知道了</button>`}
     </div>
   `)
@@ -260,7 +280,7 @@ async function redeem(body) {
     openModal('兑换码', `
       <div class="code-box">${escapeHtml(result.code)}</div>
       <p><b>${escapeHtml(result.title)}</b>，已冻结 ${points(result.points)} 积分，剩余 ${points(result.balance)} 积分。</p>
-      <p class="hint">${result.expiresAt ? `请在 ${dateText(result.expiresAt)} 前使用，过期积分自动退回。` : '兑换码长期有效。'}请出示此兑换码给前台或客服。</p>
+      <p class="hint">${result.expiresAt ? `请在 ${dateText(result.expiresAt)} 前使用，过期积分自动退回。` : '兑换码长期有效。'}${escapeHtml(t('redeemResultHint'))}</p>
       ${contactBlock()}
       ${closeButton}
     `)
@@ -332,12 +352,13 @@ function openAction(action, node) {
         listOrEmpty(me.events.map(e => `<div class="modal-line"><b>${e.delta > 0 ? '+' : ''}${points(e.delta)} · ${eventLabels[e.kind] || e.kind}</b><span>${escapeHtml(e.note || '')} · ${dateText(e.created_at)}</span></div>`), '暂无积分变动。'))
     case 'progress-history':
       return openModal('返现进度', listOrEmpty(me.positions.map(p => progressItem(p, max)), '暂无返现记录。'))
-    case 'progress-help':
-      return openModal('返现规则', `
-        <p>每次消费后，你会获得一条<b>返现进度条</b>。</p>
-        <p>之后到店消费的客户，会按顺序为你返现（每位客户消费额的 ${state.config.rebatePercent || 20}%），最多 ${max} 位客户。</p>
-        <p>进度条满了（达到你这笔消费额的 ${state.config.capPercent || 80}%）就完成了。积分实时到账，可兑换商品或金豆。</p>
-        ${closeButton}`)
+    case 'progress-help': {
+      const help = t('progressHelp')
+        .replaceAll('{返现比例}', state.config.rebatePercent ?? 20)
+        .replaceAll('{返现笔数}', max)
+        .replaceAll('{上限比例}', state.config.capPercent ?? 80)
+      return openModal('返现规则', `${help.split(/\n+/).map(line => `<p>${escapeHtml(line)}</p>`).join('')}${closeButton}`)
+    }
     case 'edit-profile':
       return openModal('会员资料', `
         <label class="field"><span>名字</span><input id="nameInput" type="text" maxlength="20" value="${escapeHtml(me.member?.name || '')}" /></label>
@@ -440,11 +461,18 @@ function renderMember() {
   $('#expiringHint').textContent = me.expiringSoon ? `${points(me.expiringSoon.amount)} 积分将于 ${dateText(me.expiringSoon.at)} 过期` : ''
   const open = me.positions.filter(p => p.status === 'open')
   const homeItems = (open.length ? open : me.positions.slice(0, 1)).slice(0, 3)
-  $('#homeProgress').innerHTML = homeItems.map(p => progressItem(p, max)).join('') || '<p class="hint">输入收银员给你的入账码，就会出现返现进度条。</p>'
+  $('#homeProgress').innerHTML = homeItems.map(p => progressItem(p, max)).join('') || `<p class="hint">${escapeHtml(t('progressEmpty'))}</p>`
   $('#profileProgress').innerHTML = me.positions.slice(0, 3).map(p => progressItem(p, max)).join('') || '<p class="hint">暂无返现记录</p>'
 }
 
+function renderTexts() {
+  $$('[data-text]').forEach(node => { node.textContent = t(node.dataset.text) })
+  $('#mallSteps').innerHTML = t('steps').split(/\n+/).map(line => line.trim()).filter(Boolean)
+    .map((line, i) => `<li><b>${i + 1}</b><span>${escapeHtml(line)}</span></li>`).join('')
+}
+
 function render() {
+  renderTexts()
   renderHero()
   renderProducts()
   renderMember()

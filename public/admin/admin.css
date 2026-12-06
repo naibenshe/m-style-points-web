@@ -30,7 +30,8 @@ h3 { font-size: 15px; }
 input, select, textarea { font: inherit; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; width: 100%; }
 input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent-deep); }
 label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-label input, label select { margin-top: 6px; color: var(--ink); }
+label input, label select, label textarea { margin-top: 6px; color: var(--ink); }
+textarea { resize: vertical; line-height: 1.5; }
 label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
 label.check input { width: auto; margin: 0; }
 

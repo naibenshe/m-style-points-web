@@ -4,7 +4,24 @@ export const DEFAULT_SETTINGS = {
   rebate: { ratio: 0.2, maxContributions: 4, capRate: 0.8, carryOverflow: true, smallMax: 10000, mediumMax: 50000, queueScope: 'store' },
   validity: { pointsDays: 30, redemptionDays: 30, entryCodeMinutes: 10 },
   contact: { phone: '', address: '', hours: '09:00 - 21:00' },
-  frontend: { homeHeroImage: './assets/generated/home-hero-new-beauty.png' }
+  frontend: { homeHeroImage: './assets/generated/home-hero-new-beauty.png' },
+  texts: {
+    loginTip: '首次扫码进入，请输入手机号完成会员绑定。',
+    entryTitle: '输入收银员入账码',
+    progressTitle: '我的返现进度',
+    progressEmpty: '输入收银员给你的入账码，就会出现返现进度条。',
+    progressHelp: '每次消费后，你会获得一条返现进度条。之后消费的客户会按顺序为你返现（每位客户消费额的 {返现比例}%），最多 {返现笔数} 位客户。进度条满了（达到你这笔消费额的 {上限比例}%）就完成了。积分实时到账，可兑换商品或金豆。',
+    memberCardSubtitle: '享受专属特权，立省更多',
+    mallTitle: '积分商城',
+    beanBannerTitle: '积分兑换金豆',
+    beanBannerSubtitle: '1 积分 = 1 金豆 · 联系客服兑换',
+    beanHint: '确认后积分将被冻结并生成兑换码，请联系客服兑换等额现金。',
+    productHint: '确认后将扣除积分并生成兑换码，请联系客服领取。',
+    shortHint: '多来消费，等其他客户为你返现，积分就够啦。',
+    redeemResultHint: '请把兑换码出示给客服。',
+    steps: '选择商品\n输入手机后四位\n获得兑换码\n联系客服领取',
+    contactEmpty: '请联系客服。'
+  }
 }
 
 export async function loadSettings(db) {

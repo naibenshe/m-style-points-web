@@ -23,7 +23,7 @@
             <span>登录后查看会员积分、订单和专属权益</span>
           </div>
           <div class="login-card">
-            <p class="login-tip">首次扫码进入，请输入手机号完成会员绑定。</p>
+            <p class="login-tip" data-text="loginTip">首次扫码进入，请输入手机号完成会员绑定。</p>
             <input id="phoneInput" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" />
             <button id="phoneLoginBtn" class="btn-primary">手机号登录</button>
             <p>登录即代表同意会员服务与隐私授权。</p>
@@ -39,14 +39,14 @@
           </div>
           <div class="pay-panel">
             <div class="row">
-              <h2>输入收银员入账码</h2>
+              <h2 data-text="entryTitle">输入收银员入账码</h2>
             </div>
             <input id="authorizationCodeInput" class="amount-input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" placeholder="请输入 4 位入账码" />
             <button id="payBtn" class="btn-accent">确认</button>
           </div>
           <div class="panel progress-panel">
             <div class="row">
-              <h2>我的返现进度</h2>
+              <h2 data-text="progressTitle">我的返现进度</h2>
               <button class="btn-text" data-action="progress-help">规则说明</button>
             </div>
             <div id="homeProgress"></div>
@@ -56,7 +56,7 @@
         <!-- 商品页 -->
         <section id="view-orders" class="view">
           <header class="mall-header">
-            <h1>积分商城</h1>
+            <h1 data-text="mallTitle">积分商城</h1>
             <button class="mall-link" type="button" data-action="redeem-records">兑换记录 ›</button>
           </header>
 
@@ -70,7 +70,7 @@
 
           <button class="mall-banner" type="button" data-action="redeem-cash">
             <span class="mall-banner-icon" aria-hidden="true">豆</span>
-            <span class="mall-banner-text"><b>积分兑换金豆</b><small>1 积分 = 1 金豆 · 到店或联系客服兑换</small></span>
+            <span class="mall-banner-text"><b data-text="beanBannerTitle">积分兑换金豆</b><small data-text="beanBannerSubtitle">1 积分 = 1 金豆 · 联系客服兑换</small></span>
             <span class="mall-banner-cta">去兑换</span>
           </button>
 
@@ -83,12 +83,7 @@
 
           <div class="mall-steps">
             <h2>如何兑换</h2>
-            <ol>
-              <li><b>1</b><span>选择商品</span></li>
-              <li><b>2</b><span>输入手机后四位</span></li>
-              <li><b>3</b><span>获得兑换码</span></li>
-              <li><b>4</b><span>到店出示领取</span></li>
-            </ol>
+            <ol id="mallSteps"></ol>
           </div>
         </section>
 
@@ -113,7 +108,7 @@
             <div class="row">
               <div>
                 <h2>会员中心</h2>
-                <p>享受专属特权，立省更多</p>
+                <p data-text="memberCardSubtitle">享受专属特权，立省更多</p>
                 <strong class="member-points">可用积分 <span id="profilePoints">0</span></strong>
                 <p id="expiringHint" class="expiring-hint"></p>
               </div>
@@ -181,6 +176,6 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=20261206-3"></script>
+    <script src="./app.js?v=20261206-4"></script>
   </body>
 </html>

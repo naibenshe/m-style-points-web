@@ -460,8 +460,27 @@ pages.products = async () => {
   $$('[data-edit-product]').forEach(button => { button.onclick = () => edit(products.find(p => String(p.id) === button.dataset.editProduct)) })
 }
 
+// 客户端可编辑文字：[字段, 说明, 是否多行]
+const textFields = [
+  ['loginTip', '登录页提示', false],
+  ['entryTitle', '首页：输入入账码标题', false],
+  ['progressTitle', '首页：返现进度标题', false],
+  ['progressEmpty', '首页：还没有返现时的提示', false],
+  ['progressHelp', '返现规则说明（可用 {返现比例} {返现笔数} {上限比例}，换行分段）', true],
+  ['memberCardSubtitle', '我的：会员卡副标题', false],
+  ['mallTitle', '商城：页面标题', false],
+  ['beanBannerTitle', '商城：金豆横幅标题', false],
+  ['beanBannerSubtitle', '商城：金豆横幅副标题', false],
+  ['beanHint', '兑换金豆弹窗提示', true],
+  ['productHint', '兑换商品弹窗提示', true],
+  ['shortHint', '积分不够时的提示', true],
+  ['redeemResultHint', '生成兑换码后的提示', true],
+  ['steps', '商城：如何兑换（每行一步）', true],
+  ['contactEmpty', '没填客服电话时的提示', false]
+]
+
 pages.settings = async () => {
-  const { settings: s } = await api('/api/admin/settings')
+  const { settings: s, defaults } = await api('/api/admin/settings')
   const r = s.rebate
   $('#main').innerHTML = `
     <form class="card" id="settingsForm">
@@ -488,6 +507,14 @@ pages.settings = async () => {
         <label>门店地址<input name="address" value="${h(s.contact.address)}" /></label>
         <label>首页大图地址<input name="homeHeroImage" value="${h(s.frontend.homeHeroImage)}" /></label>
       </div>
+      <h2 style="margin-top:12px">页面文字（客户看到的说明）</h2>
+      <p class="muted">留空保存会恢复默认文字。</p>
+      <div class="grid2">
+        ${textFields.map(([key, label, multi]) => `<label>${h(label)}${multi
+          ? `<textarea name="text_${key}" rows="3">${h(s.texts?.[key] ?? '')}</textarea>`
+          : `<input name="text_${key}" value="${h(s.texts?.[key] ?? '')}" />`}</label>`).join('')}
+      </div>
+      <button class="btn" type="button" id="resetTexts">全部恢复默认文字</button>
       <p class="muted">修改规则只影响之后的消费；已经在排队的位置，上限按当时的规则计算。切换多门店排队方式后，新消费进入新的队伍。</p>
       <button class="btn primary">保存设置</button>
     </form>`
@@ -505,12 +532,17 @@ pages.settings = async () => {
           },
           validity: { pointsDays: Number(f.pointsDays.value), redemptionDays: Number(f.redemptionDays.value), entryCodeMinutes: Number(f.entryCodeMinutes.value) },
           contact: { phone: f.phone.value, hours: f.hours.value, address: f.address.value },
-          frontend: { homeHeroImage: f.homeHeroImage.value }
+          frontend: { homeHeroImage: f.homeHeroImage.value },
+          texts: Object.fromEntries(textFields.map(([key]) => [key, f[`text_${key}`].value]))
         }
       })
       toast('设置已保存')
     })
   })
+  $('#resetTexts').onclick = () => {
+    textFields.forEach(([key]) => { $('#settingsForm')[`text_${key}`].value = defaults[key] })
+    toast('已填入默认文字，点“保存设置”生效')
+  }
 }
 
 pages.staff = async () => {

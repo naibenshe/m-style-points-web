@@ -21,6 +21,7 @@ async function publicConfig({ db }) {
     products,
     contact: settings.contact,
     frontend: settings.frontend,
+    texts: settings.texts,
     validity: { pointsDays: settings.validity.pointsDays, redemptionDays: settings.validity.redemptionDays },
     maxContributions: settings.rebate.maxContributions,
     rebatePercent: Math.round(settings.rebate.ratio * 1000) / 10,
@@ -423,7 +424,7 @@ async function promote(ctx) {
 
 async function getSettings(ctx) {
   await requireStaff(ctx, { owner: true })
-  return json({ settings: await loadSettings(ctx.db) })
+  return json({ settings: await loadSettings(ctx.db), defaults: DEFAULT_SETTINGS.texts })
 }
 
 function numberIn(value, field, min, max) {
@@ -470,8 +471,16 @@ async function putSettings(ctx) {
       homeHeroImage: String(body.frontend.homeHeroImage || DEFAULT_SETTINGS.frontend.homeHeroImage).slice(0, 500)
     }))
   }
+  if (body.texts) {
+    const texts = {}
+    for (const key of Object.keys(DEFAULT_SETTINGS.texts)) {
+      const value = String(body.texts[key] ?? '').trim().slice(0, 500)
+      texts[key] = value || DEFAULT_SETTINGS.texts[key]
+    }
+    statements.push(saveSettingStatement(ctx.db, 'texts', texts))
+  }
   if (statements.length) await ctx.db.batch(statements)
-  return json({ settings: await loadSettings(ctx.db) })
+  return json({ settings: await loadSettings(ctx.db), defaults: DEFAULT_SETTINGS.texts })
 }
 
 async function listProducts(ctx) {
