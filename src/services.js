@@ -67,7 +67,10 @@ export async function createConsumption(db, { memberId, storeId, amount, created
       statements.push(db.prepare(
         'INSERT INTO rebates (id, from_consumption_id, to_position_id, amount, kind, created_at) VALUES (?, ?, ?, ?, ?, ?)'
       ).bind(rebateId, consumptionId, allocation.positionId, allocation.amount, allocation.kind, now))
-      const note = allocation.kind === 'carry' ? '超出上限结转返现' : `排队返现（消费 ¥${yuan(amount)} 的 ${Math.round(rebate.ratio * 100)}%）`
+      const percent = Math.round(rebate.ratio * 100)
+      const note = allocation.kind === 'carry' ? '超出上限结转返现'
+        : allocation.kind === 'self' ? `本人消费返积分（消费 ¥${yuan(amount)} 的 ${percent}%）`
+          : `排队返现（消费 ¥${yuan(amount)} 的 ${percent}%）`
       await ledger.credit(owners.get(allocation.positionId), allocation.amount, { source: 'rebate', refId: rebateId, note, expiresAt })
     }
 
@@ -96,14 +99,14 @@ export async function revokeConsumption(db, consumptionId, staff, now) {
     const { results: outgoing } = await db.prepare(
       `SELECT r.id, r.amount, r.kind, p.id AS position_id, p.member_id, p.cap, p.received, p.contributions, p.status
        FROM rebates r JOIN positions p ON p.id = r.to_position_id
-       WHERE r.from_consumption_id = ? AND r.status = 'active'`
-    ).bind(consumptionId).all()
+       WHERE r.from_consumption_id = ? AND r.status = 'active' AND p.consumption_id != ?`
+    ).bind(consumptionId, consumptionId).all()
     const positionState = new Map()
     for (const row of outgoing) {
       const position = positionState.get(row.position_id) || { id: row.position_id, cap: row.cap, received: row.received, contributions: row.contributions, status: row.status }
       positionState.set(row.position_id, position)
       position.received -= row.amount
-      if (row.kind === 'rebate') position.contributions -= 1
+      if (row.kind !== 'carry') position.contributions -= 1
       statements.push(db.prepare("UPDATE rebates SET status = 'reversed' WHERE id = ?").bind(row.id))
       await ledger.debit(row.member_id, row.amount, { kind: 'revoke', note: `消费 #${consumptionId} 撤销，收回返现`, refId: consumptionId, allowDebt: true, createdBy: staff.id })
       affected.push({ memberId: row.member_id, amount: row.amount })
@@ -146,8 +149,8 @@ export async function previewRevoke(db, consumptionId) {
   const { results: outgoing } = await db.prepare(
     `SELECT p.member_id, m.name, m.phone, SUM(r.amount) AS amount FROM rebates r
      JOIN positions p ON p.id = r.to_position_id JOIN members m ON m.id = p.member_id
-     WHERE r.from_consumption_id = ? AND r.status = 'active' GROUP BY p.member_id`
-  ).bind(consumptionId).all()
+     WHERE r.from_consumption_id = ? AND r.status = 'active' AND p.consumption_id != ? GROUP BY p.member_id`
+  ).bind(consumptionId, consumptionId).all()
   const incoming = await db.prepare(
     `SELECT COALESCE(SUM(r.amount), 0) AS amount FROM rebates r JOIN positions p ON p.id = r.to_position_id
      WHERE p.consumption_id = ? AND r.status = 'active'`

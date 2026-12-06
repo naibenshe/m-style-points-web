@@ -91,13 +91,13 @@ CREATE TABLE positions (
 CREATE INDEX positions_queue ON positions(queue_key, status, seq);
 CREATE INDEX positions_member ON positions(member_id, status);
 
--- 返现流水：某笔消费给某个排队位置返了多少（kind=rebate 计入笔数，carry 为结转不计笔数）
+-- 返现流水：某笔消费给某个排队位置返了多少（kind=self 本人自返、rebate 排队返现，都计入笔数；carry 为结转不计笔数）
 CREATE TABLE rebates (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   from_consumption_id INTEGER NOT NULL REFERENCES consumptions(id),
   to_position_id INTEGER NOT NULL REFERENCES positions(id),
   amount INTEGER NOT NULL,
-  kind TEXT NOT NULL CHECK (kind IN ('rebate', 'carry')),
+  kind TEXT NOT NULL CHECK (kind IN ('self', 'rebate', 'carry')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'reversed')),
   created_at INTEGER NOT NULL
 );
@@ -178,7 +178,7 @@ CREATE TABLE attempts (
 INSERT INTO stores (id, name, created_at) VALUES ('main', '新美业', 0);
 
 INSERT INTO settings (key, value) VALUES
-  ('rebate', '{"ratio":0.2,"maxContributions":4,"capRate":0.8,"carryOverflow":true,"smallMax":10000,"mediumMax":50000,"queueScope":"store"}'),
+  ('rebate', '{"ratio":0.2,"maxContributions":4,"capRate":0.8,"carryOverflow":true,"selfRebate":true,"smallMax":10000,"mediumMax":50000,"queueScope":"store"}'),
   ('validity', '{"pointsDays":30,"redemptionDays":30,"entryCodeMinutes":10}'),
   ('contact', '{"phone":"","address":"","hours":"09:00 - 21:00"}'),
   ('frontend', '{"homeHeroImage":"./assets/generated/home-hero-new-beauty.png"}');

@@ -6,8 +6,11 @@ import { hashPassword } from '../src/auth.js'
 
 const DAY = 86400000
 
-async function setup() {
+// 早期测试按“本人不自返”的数字写的；selfRebate: true 的用例单独验证默认规则
+async function setup({ selfRebate = false } = {}) {
   const db = createD1()
+  const row = db.raw.prepare("SELECT value FROM settings WHERE key = 'rebate'").get()
+  db.raw.prepare("UPDATE settings SET value = ? WHERE key = 'rebate'").run(JSON.stringify({ ...JSON.parse(row.value), selfRebate }))
   let now = Date.UTC(2026, 11, 1, 2, 0, 0)
   const env = { DB: db, clock: () => now }
   const { hash, salt } = await hashPassword('owner-pass-123')
@@ -214,4 +217,39 @@ test('页面文字：老板在后台修改后客户端生效，留空恢复默�
   const after = await t.ok('GET', '/api/config')
   assert.equal(after.texts.beanBannerSubtitle, '加微信客服兑换')
   assert.equal(after.texts.mallTitle, '积分商城')
+})
+
+test('本人自返（默认规则）：消费者马上拿 20%，算第 1 笔，后面 3 位客户返满', async () => {
+  const t = await setup({ selfRebate: true })
+  for (const [n, yuan] of [[1, 300], [2, 400], [3, 500], [4, 450], [5, 200]]) await t.spend(phone(n), yuan)
+  // A=300：自返 60 + B 返 80 + C 返 100 = 240（满 80%，第 3 笔就满了）
+  assert.equal(await t.balance(phone(1)), 24000)
+  // B=400：自返 80 + D 返 90 + E 返 40 = 210，已 3 笔，还差 1 笔
+  assert.equal(await t.balance(phone(2)), 21000)
+  assert.equal(await t.balance(phone(3)), 10000)
+  assert.equal(await t.balance(phone(4)), 9000)
+  assert.equal(await t.balance(phone(5)), 4000)
+  const me = await t.ok('GET', '/api/me', { token: await t.member(phone(2)) })
+  assert.equal(me.positions[0].contributions, 3)
+  assert.equal(me.positions[0].status, 'open')
+
+  // 第 6 位消费 300：自返 60，B 收到第 4 笔 60 → 270（上限 320 未到，但 4 笔已满，结束）
+  await t.spend(phone(6), 300)
+  assert.equal(await t.balance(phone(2)), 27000)
+  const after = await t.ok('GET', '/api/me', { token: await t.member(phone(2)) })
+  assert.equal(after.positions[0].status, 'done')
+  assert.equal(after.positions[0].contributions, 4)
+})
+
+test('本人自返：撤销时自返积分只收回一次', async () => {
+  const t = await setup({ selfRebate: true })
+  for (const [n, yuan] of [[1, 300], [2, 400]]) await t.spend(phone(n), yuan)
+  const { consumptions } = await t.ok('GET', '/api/admin/consumptions', { token: t.boss })
+  const last = consumptions.find(c => c.amount === 40000)
+  const preview = await t.ok('GET', `/api/admin/consumptions/${last.id}/revoke-preview`, { token: t.boss })
+  assert.equal(preview.incoming, 8000)
+  assert.equal(preview.outgoing.reduce((sum, row) => sum + row.amount, 0), 8000)
+  await t.ok('POST', `/api/admin/consumptions/${last.id}/revoke`, { token: t.boss, body: {} })
+  assert.equal(await t.balance(phone(2)), 0)
+  assert.equal(await t.balance(phone(1)), 6000)
 })

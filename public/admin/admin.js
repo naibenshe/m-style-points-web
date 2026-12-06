@@ -490,6 +490,7 @@ pages.settings = async () => {
         <label>每个位置最多接收几笔返现<input name="maxContributions" type="number" min="1" value="${r.maxContributions}" /></label>
         <label>上限比例（消费额的 %）<input name="capRate" type="number" step="0.1" min="1" value="${r.capRate * 100}" /></label>
         <label class="check" style="margin-top:22px"><input name="carryOverflow" type="checkbox" ${r.carryOverflow ? 'checked' : ''} /> 超出上限的部分结转给下一位</label>
+        <label class="check"><input name="selfRebate" type="checkbox" ${r.selfRebate ? 'checked' : ''} /> 本人消费也立即返积分（算第 1 笔，后面只需 笔数−1 位客户）</label>
         <label>小池：单笔不超过（元）<input name="smallMax" inputmode="decimal" value="${yuan(r.smallMax)}" /></label>
         <label>中池：单笔不超过（元），以上进大池<input name="mediumMax" inputmode="decimal" value="${yuan(r.mediumMax)}" /></label>
         <label>多门店排队方式<select name="queueScope"><option value="store"${r.queueScope === 'store' ? ' selected' : ''}>各门店独立排队</option><option value="chain"${r.queueScope === 'chain' ? ' selected' : ''}>所有门店合并排队</option></select></label>
@@ -528,7 +529,7 @@ pages.settings = async () => {
         body: {
           rebate: {
             ratio: Number(f.ratio.value) / 100, maxContributions: Number(f.maxContributions.value), capRate: Number(f.capRate.value) / 100,
-            carryOverflow: f.carryOverflow.checked, smallMax: toCents(f.smallMax.value), mediumMax: toCents(f.mediumMax.value), queueScope: f.queueScope.value
+            carryOverflow: f.carryOverflow.checked, selfRebate: f.selfRebate.checked, smallMax: toCents(f.smallMax.value), mediumMax: toCents(f.mediumMax.value), queueScope: f.queueScope.value
           },
           validity: { pointsDays: Number(f.pointsDays.value), redemptionDays: Number(f.redemptionDays.value), entryCodeMinutes: Number(f.entryCodeMinutes.value) },
           contact: { phone: f.phone.value, hours: f.hours.value, address: f.address.value },

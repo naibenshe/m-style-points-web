@@ -445,6 +445,7 @@ async function putSettings(ctx) {
       maxContributions: Math.round(numberIn(r.maxContributions, '返现笔数', 1, 100)),
       capRate: numberIn(r.capRate, '上限比例', 0.01, 10),
       carryOverflow: !!r.carryOverflow,
+      selfRebate: !!r.selfRebate,
       smallMax: Math.round(numberIn(r.smallMax, '小池上限', 1, 1e9)),
       mediumMax: Math.round(numberIn(r.mediumMax, '中池上限', 1, 1e9)),
       queueScope: r.queueScope === 'chain' ? 'chain' : 'store'

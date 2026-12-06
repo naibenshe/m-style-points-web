@@ -1,7 +1,7 @@
 import { fail } from './http.js'
 
 export const DEFAULT_SETTINGS = {
-  rebate: { ratio: 0.2, maxContributions: 4, capRate: 0.8, carryOverflow: true, smallMax: 10000, mediumMax: 50000, queueScope: 'store' },
+  rebate: { ratio: 0.2, maxContributions: 4, capRate: 0.8, carryOverflow: true, selfRebate: true, smallMax: 10000, mediumMax: 50000, queueScope: 'store' },
   validity: { pointsDays: 30, redemptionDays: 30, entryCodeMinutes: 10 },
   contact: { phone: '', address: '', hours: '09:00 - 21:00' },
   frontend: { homeHeroImage: './assets/generated/home-hero-new-beauty.png' },
@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS = {
     entryTitle: '输入收银员入账码',
     progressTitle: '我的返现进度',
     progressEmpty: '输入收银员给你的入账码，就会出现返现进度条。',
-    progressHelp: '每次消费后，你会获得一条返现进度条。之后消费的客户会按顺序为你返现（每位客户消费额的 {返现比例}%），最多 {返现笔数} 位客户。进度条满了（达到你这笔消费额的 {上限比例}%）就完成了。积分实时到账，可兑换商品或金豆。',
+    progressHelp: '每次消费，你自己马上获得这笔消费额 {返现比例}% 的积分，同时得到一条返现进度条。之后消费的客户会按顺序继续为你返现（每位客户消费额的 {返现比例}%），连同你自己一共 {返现笔数} 笔。进度条满了（达到你这笔消费额的 {上限比例}%）就完成了。积分实时到账，可兑换商品或金豆。',
     memberCardSubtitle: '享受专属特权，立省更多',
     mallTitle: '积分商城',
     beanBannerTitle: '积分兑换金豆',

@@ -84,3 +84,19 @@ test('关闭结转时，超出部分不发放', () => {
   assert.deepEqual(log[1].allocations, [{ positionId: 1, amount: 8000, kind: 'rebate' }])
   assert.equal(log[1].discarded, 2000)
 })
+
+test('本人自返：新位置先得 ratio 并计 1 笔，队首照常得 ratio', () => {
+  const s = { ...settings, selfRebate: true }
+  const r = allocateRebate([{ id: 1, cap: 8000, received: 2000, contributions: 1 }], { id: 2, cap: 8000 }, 10000, s)
+  assert.deepEqual(r.allocations, [
+    { positionId: 2, amount: 2000, kind: 'self' },
+    { positionId: 1, amount: 2000, kind: 'rebate' }
+  ])
+  assert.deepEqual(r.positions.find(p => p.id === 2), { id: 2, cap: 8000, received: 2000, contributions: 1, finished: false })
+})
+
+test('本人自返：队伍为空时也给自己返', () => {
+  const r = allocateRebate([], { id: 1, cap: 8000 }, 10000, { ...settings, selfRebate: true })
+  assert.deepEqual(r.allocations, [{ positionId: 1, amount: 2000, kind: 'self' }])
+  assert.equal(r.discarded, 2000)
+})

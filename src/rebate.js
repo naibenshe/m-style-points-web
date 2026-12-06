@@ -29,7 +29,7 @@ export function isFinished(position, settings) {
  * @param {number} amount 消费金额（分）
  * @param {object} settings 返现参数
  * @returns {{
- *   allocations: Array<{positionId, amount, kind: 'rebate'|'carry'}>,
+ *   allocations: Array<{positionId, amount, kind: 'self'|'rebate'|'carry'}>, // self = 本人消费的自返
  *   positions: Array<{id, cap, received, contributions, finished}>, // 所有被改动过的位置的新状态（含新位置）
  *   discarded: number // 没有发出去的积分（例如队伍为空）
  * }}
@@ -39,7 +39,16 @@ export function allocateRebate(queue, newPosition, amount, settings) {
   const fresh = { id: newPosition.id, cap: newPosition.cap, received: 0, contributions: 0 }
   const allocations = []
   const touched = new Set([fresh.id])
-  let remaining = Math.round(amount * settings.ratio)
+  const share = Math.round(amount * settings.ratio)
+  let remaining = share
+
+  // 第零步（selfRebate）：消费者本人先拿这笔消费额的 ratio，算自己位置的第 1 笔
+  if (settings.selfRebate && share > 0) {
+    const own = Math.min(share, fresh.cap)
+    fresh.received += own
+    fresh.contributions += 1
+    if (own > 0) allocations.push({ positionId: fresh.id, amount: own, kind: 'self' })
+  }
 
   // 第一步：返给队首（不含这笔消费自己的新位置）
   const head = working.find(position => !isFinished(position, settings))
